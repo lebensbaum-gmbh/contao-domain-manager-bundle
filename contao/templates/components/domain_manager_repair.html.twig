@@ -1,0 +1,8 @@
+{% set repair = installation.frontend_metadata.repair ?? null %}
+{% if repair %}
+    <div class="dm-repair" data-dm-repair="{{ repair.url|e('html_attr') }}" data-csrf="{{ repair.token|e('html_attr') }}" data-request-token="{{ contao.request_token|e('html_attr') }}">
+        <button type="button" class="dm-repair-check" data-repair-check>Wartung und Pakete prüfen</button>
+        <span role="status" aria-live="polite">{% if repair.maintenance %}Bei der letzten Synchronisation war die Wartungsseite von maintend aktiv.{% endif %}</span>
+        <div data-repair-plan hidden></div>
+    </div>
+{% endif %}

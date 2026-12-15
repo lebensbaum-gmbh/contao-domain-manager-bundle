@@ -20,6 +20,19 @@ final class SystemInfoClientTest extends TestCase
     private const SYSTEM_ID = '0123456789abcdef0123456789abcdef';
     private const SECRET = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
+    public function testIdentifiesMarkedMaintenanceOnly(): void
+    {
+        foreach (['<!-- maintend:website-maintenance:v1 -->' => 'maintend_maintenance', '<html>Offline</html>' => 'remote_server_error'] as $page => $code) {
+            $client = $this->createClient(new MockResponse($page, ['http_code' => 503]));
+            try {
+                $client->fetch('example.test', self::SYSTEM_ID);
+                self::fail('A maintenance page cannot be a valid sync.');
+            } catch (SystemInfoConnectionException $e) {
+                self::assertSame($code, $e->getErrorCode());
+            }
+        }
+    }
+
     public function testClassifiesHttp500WithoutJsonAsRemoteServerError(): void
     {
         $client = $this->createClient(new MockResponse('<html>Internal Server Error</html>', [

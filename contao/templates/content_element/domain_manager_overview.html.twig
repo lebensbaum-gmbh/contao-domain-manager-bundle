@@ -239,6 +239,7 @@
                             {% endif %}
                         </div>
 
+                        {% include "@Contao/components/domain_manager_repair.html.twig" %}
                         {% for section in installation.frontend_sections %}
                             {% include section.template with section.context only %}
                         {% endfor %}
@@ -329,6 +330,7 @@
                                         </div>
                                     {% endif %}
 
+                                    {% include "@Contao/components/domain_manager_repair.html.twig" %}
                                     {% for section in installation.frontend_sections %}
                                         {% include section.template with section.context only %}
                                     {% endfor %}

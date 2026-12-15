@@ -96,3 +96,34 @@
  .dm-workspace-pages { align-items:flex-start; }
 }
 @media(pointer:coarse) { .dm-workspace-viewbar button,.dm-workspace-pages button,.dm-pro-hint button,.dm-workspace-running button { min-height:44px; } }
+
+.dm-workspace .dm-repair {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem 1rem;
+    min-width: 0;
+    padding: .5rem .75rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.dm-repair button {
+    background: #193941;
+    color: #e4fffa;
+    border: 1px solid #6baaa3;
+    border-radius: .4rem;
+    padding: .45rem .8rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.dm-repair button:hover, .dm-repair button:focus-visible { background: #26565c; }
+.dm-repair button:disabled { opacity: .7; cursor: wait; }
+.dm-repair [role=status]:not(:empty) { background: #e3f6f1; color: #10473e; padding: .35rem .7rem; border-radius: .35rem; }
+.dm-repair:is([data-state=error],[data-state=preview],[data-state=warning],[data-state=waiting],[data-state=maintenance],:not([data-state])) [role=status]:not(:empty) { background: #fff1d2; color: #643300; }
+.dm-repair [data-repair-plan]:not([hidden]) { flex-basis: 100%; padding: 1rem; background: #152e37; color: #f0f9f8; border-radius: .4rem; }
+.dm-repair [data-repair-plan] ul { max-height: 16rem; overflow: auto; margin: .6rem 0; padding-left: 1.4rem; }
+.dm-repair .dm-repair-apply { color: #132d33; background: #95ddd5; }
+.dm-repair .dm-repair-apply:is(:hover,:focus-visible) { background: #b9f1e8; }

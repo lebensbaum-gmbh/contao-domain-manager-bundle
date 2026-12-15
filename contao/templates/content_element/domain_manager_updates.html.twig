@@ -233,6 +233,7 @@
                     {% endif %}
                 </div>
 
+                {% include "@Contao/components/domain_manager_repair.html.twig" %}
                 {% set detail = installation.update_details %}
                 {% set backup_workspace = installation.frontend_metadata.backup_workspace ?? null %}
                 {% if (detail and (detail.error_heading or detail.operations|length > 0)) or backup_workspace %}

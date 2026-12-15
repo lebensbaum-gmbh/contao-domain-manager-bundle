@@ -85,6 +85,13 @@ final class SystemInfoApiClient
             );
         }
 
+        if (503 === $statusCode && str_starts_with($content, '<!-- maintend:website-maintenance:v1 -->')) {
+            throw new SystemInfoConnectionException(
+                'endpoint', 'maintend_maintenance',
+                'Wartungsseite von maintend aktiv. Wenn kein Auftrag mehr läuft, bitte Paketstand und Datenbank prüfen.',
+                503, 'Endpoint: '.$endpointUrl,
+            );
+        }
         $data = $this->decodeJson($content);
 
         if (200 !== $statusCode) {

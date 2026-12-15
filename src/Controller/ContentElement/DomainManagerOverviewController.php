@@ -259,6 +259,7 @@ final class DomainManagerOverviewController extends AbstractContentElementContro
             'environment' => $environment,
             'environment_label' => $this->environmentLabel($environment),
             'system_id' => trim((string) ($row['system_id'] ?? '')),
+            'dm_connection_error_code' => (string) ($row['dm_connection_error_code'] ?? ''),
             'system_info_version' => trim((string) ($row['system_info_version'] ?? '')),
             'system_info_capabilities' => $this->decodeCapabilities($row['system_info_capabilities'] ?? null),
             'document_root' => SystemValueNormalizer::webrootLabel((string) ($row['document_root'] ?? '')),

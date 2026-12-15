@@ -42,7 +42,7 @@ final class DomainManagerUpdatesController extends AbstractContentElementControl
         Request $request,
     ): Response {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT i.id, i.pid, i.domain, i.environment, i.system_id, i.contao_version, '
+            'SELECT i.id, i.pid, i.domain, i.environment, i.system_id, i.contao_version, i.dm_connection_error_code, '
             .'CAST(i.php_version AS CHAR) AS php_version, i.last_sync, i.status, '
             .'d.domain AS parent_domain, d.title AS parent_title, d.thumbnail AS parent_thumbnail '
             .'FROM '.self::INSTALLATION_TABLE.' i '
@@ -74,6 +74,7 @@ final class DomainManagerUpdatesController extends AbstractContentElementControl
                 'thumbnail_path' => $this->resolveThumbnailPath($row['parent_thumbnail'] ?? null),
                 'environment' => $this->normalizeEnvironment((string) ($row['environment'] ?? '')),
                 'system_id' => strtolower(trim((string) ($row['system_id'] ?? ''))),
+                'dm_connection_error_code' => (string) ($row['dm_connection_error_code'] ?? ''),
                 'contao_version' => trim((string) ($row['contao_version'] ?? '')),
                 'php_version' => trim((string) ($row['php_version'] ?? '')),
                 'last_sync' => (int) ($row['last_sync'] ?? 0),
