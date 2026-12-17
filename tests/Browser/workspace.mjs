@@ -10,6 +10,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
     page.on('pageerror', error => failures.push(error.message));
     await page.goto(pathToFileURL(resolve('build/browser/free.html')).href);
+    assert.equal(await page.locator('[data-repair-check]').count(), 0);
     const appearance = page.locator('button[data-dm-appearance]');
     assert.equal(await appearance.innerText(), 'Dunkle Ansicht');
     await appearance.focus();
@@ -39,6 +40,7 @@ try {
     await page.screenshot({ path: 'build/browser/free-search.png', fullPage: true });
 
     await page.goto(pathToFileURL(resolve('build/browser/pro-readonly.html')).href);
+    assert.equal(await page.locator('[data-repair-check]').count(), 0);
     assert.equal(await page.locator('form[action^="/pro/"]').count(), 0);
     assert.equal(await page.locator('[data-dm-update-filter="all"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-dm-update-filter="attention"]').getAttribute('aria-pressed'), 'false');
@@ -52,6 +54,7 @@ try {
     assert.equal(await page.locator('[data-dm-pro-hint-panel] a').count(), 0);
 
     await page.goto(pathToFileURL(resolve('build/browser/pro.html')).href);
+    assert.equal(await page.locator('[data-repair-check]').count(), 80);
     assert.equal(await page.locator('[data-dm-update-filter="attention"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-dm-update-row]:visible').count(), 10);
     const olderCheck = page.locator('[data-dm-update-row][data-installation-id="55"]');

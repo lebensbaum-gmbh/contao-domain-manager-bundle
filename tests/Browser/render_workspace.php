@@ -22,6 +22,7 @@ $loader = new ArrayLoader([
     'overview.html.twig' => $clean(file_get_contents($root.'/contao/templates/content_element/domain_manager_overview.html.twig')),
     'filter.html.twig' => $clean(file_get_contents($root.'/contao/templates/content_element/domain_manager_filter.html.twig')),
     '@Contao/components/domain_manager_workspace_controls.html.twig' => $clean(file_get_contents($root.'/contao/templates/components/domain_manager_workspace_controls.html.twig')),
+    '@Contao/components/domain_manager_repair.html.twig' => $clean(file_get_contents($root.'/contao/templates/components/domain_manager_repair.html.twig')),
     '@Contao/components/domain_manager_workspace_navigation.html.twig' => '',
 ]);
 $twig = new Environment($loader, ['autoescape' => 'html']);
@@ -31,7 +32,7 @@ foreach (['domain-manager-layout.css', 'domain-manager-updates.css', 'domain-man
     $styles .= file_get_contents($root.'/public/css/'.$file);
 }
 $scripts = '';
-foreach (['domain-manager-layout.js', 'domain-manager-updates.js', 'domain-manager-workspace.js'] as $file) {
+foreach (['domain-manager-layout.js', 'domain-manager-updates.js', 'domain-manager-workspace.js', 'domain-manager-repair.js'] as $file) {
     $scripts .= '<script>'.file_get_contents($root.'/public/js/'.$file).'</script>';
 }
 foreach (['free' => [false, false], 'pro' => [true, true], 'pro-readonly' => [true, false]] as $variant => [$proAvailable, $pro]) {
@@ -46,7 +47,8 @@ foreach (['free' => [false, false], 'pro' => [true, true], 'pro-readonly' => [tr
             'id' => $id, 'pid' => $pid, 'domain' => $domain, 'parent_domain' => $parent,
             'environment' => $id > 60 ? 'mirror' : 'live', 'environment_label' => $id > 60 ? 'Mirror' : 'Live',
             'thumbnail_path' => $thumbnail, 'contao_version' => $gap > 0 ? '5.7.10' : '5.7.15',
-            'target_contao_version' => $state === 'available' ? '5.7.15' : '',
+            'target_contao_version' => $state === 'available' && $gap > 0 ? '5.7.15' : '',
+            'frontend_metadata' => $pro ? ['repair' => ['url' => '/pro/repair/'.$id, 'token' => 'fixture', 'maintenance' => false]] : [],
             'update_state' => $state, 'update_state_label' => $gap >= 5 ? 'Wartungsrückstand · 5 Versionen' : match ($state) {
                 'locked' => 'Pro-Funktion', 'available' => 'Update verfügbar', 'error' => 'Update fehlgeschlagen',
                 'check_failed' => 'Prüfung fehlgeschlagen', default => 'Aktuell',
@@ -112,7 +114,7 @@ foreach (['free' => [false, false], 'pro' => [true, true], 'pro-readonly' => [tr
         $overviewStyles .= file_get_contents($root.'/public/css/'.$file);
     }
     $overviewScripts = '';
-    foreach (['domain-manager-layout.js', 'domain-manager.js', 'domain-manager-workspace.js'] as $file) {
+    foreach (['domain-manager-layout.js', 'domain-manager.js', 'domain-manager-workspace.js', 'domain-manager-repair.js'] as $file) {
         $overviewScripts .= '<script>'.file_get_contents($root.'/public/js/'.$file).'</script>';
     }
     file_put_contents($output.'/overview-'.$variant.'.html', '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f4f7f8}'.$overviewStyles.'</style></head><body><div id="container"><main id="main"><div class="inside"><div class="mod_article"><div class="content-headline"><h2>Domainübersicht</h2></div><div class="content-domain-manager-filter">'.$filterHtml.'</div><div class="content-domain-manager-overview">'.$overview.'</div></div></div></main></div>'.$overviewScripts.'</body></html>');
