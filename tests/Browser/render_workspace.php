@@ -53,7 +53,7 @@ foreach (['free' => [false, false], 'pro' => [true, true], 'pro-readonly' => [tr
                 'locked' => 'Pro-Funktion', 'available' => 'Update verfügbar', 'error' => 'Update fehlgeschlagen',
                 'check_failed' => 'Prüfung fehlgeschlagen', default => 'Aktuell',
             },
-            'update_release_gap' => $gap, 'frontend_metadata' => [], 'update_details' => null,
+            'update_release_gap' => $gap, 'update_details' => null,
             'frontend_actions' => !$pro ? [] : array_merge([
                 ['name' => 'update-check', 'label' => 'Update prüfen', 'url' => '/pro/check/'.$id, 'method' => 'post', 'variant' => 'primary', 'confirm' => ''],
             ], $state !== 'available' ? [] : [

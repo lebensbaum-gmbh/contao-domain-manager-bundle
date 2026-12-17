@@ -54,7 +54,7 @@ try {
     assert.equal(await page.locator('[data-dm-pro-hint-panel] a').count(), 0);
 
     await page.goto(pathToFileURL(resolve('build/browser/pro.html')).href);
-    assert.equal(await page.locator('[data-repair-check]').count(), 80);
+    assert.equal(await page.locator('[data-repair-check]').count(), 15);
     assert.equal(await page.locator('[data-dm-update-filter="attention"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('[data-dm-update-row]:visible').count(), 10);
     const olderCheck = page.locator('[data-dm-update-row][data-installation-id="55"]');
@@ -67,6 +67,7 @@ try {
     const selected = await page.locator('[data-dm-selected-count]').innerText();
     assert.equal(selected, '10');
     await page.locator('[data-dm-update-filter="all"]').click();
+    assert.equal(await page.locator("[data-repair-check]").count(), 80);
     assert.equal(await page.locator('.dm-workspace-group:visible').count(), 10);
     assert.equal(await page.locator('[data-dm-selected-count]').innerText(), selected);
     await page.locator('button[data-dm-workspace-view="tiles"]').click();
