@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - feature/maintenance-repair-ui-20261215
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -70,6 +72,7 @@ jobs:
 
       - name: Validate JavaScript syntax
         run: |
+          node --check public/js/domain-manager-repair.js
           node --check public/js/domain-manager-updates.js
           node --check public/js/domain-manager-workspace.js
           node --check public/js/domain-manager.js
