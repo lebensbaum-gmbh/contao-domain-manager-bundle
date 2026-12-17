@@ -5,6 +5,40 @@
         return node;
     };
 
+    const showAgentHelp = (panel, plan, result) => {
+        const name = 'lebensbaum/contao-system-info-bundle';
+        plan.append(element('strong', 'Remote-Agent prüfen · ' + result.domain));
+        const steps = document.createElement('ol');
+        for (const step of [
+            'Aktuelle Sicherung prüfen. Bei laufender Wartung zuerst den Auftragsstatus klären.',
+            'Unter „Pakete“ nach „Contao System Info“ suchen. Nur bei diesem Paket „Aktualisieren“ wählen.',
+            'Vor dem Bestätigen den Paketplan prüfen. Bei weiteren Paketen oder einem Versionszweig ohne passende Aktualisierung abbrechen.',
+            'Nach erfolgreicher Installation hier erneut prüfen. Bleibt die Meldung bestehen, Agent-Version und Erreichbarkeit der Paketprüfung kontrollieren.'
+        ]) steps.append(element('li', step));
+        plan.append(element('code', name), steps);
+        const actions = element('div', '');
+        actions.className = 'dm-agent-actions';
+        if (result.manager_url) {
+            let url;
+            try { url = new URL(result.manager_url); } catch { /* No usable link. */ }
+            if (url && url.protocol === 'https:' && url.hostname === result.domain.toLowerCase()
+                && !url.username && !url.password && !url.port && !url.search && url.hash === '#/packages') {
+                const link = element('a', 'Pakete im Contao-Manager öffnen ↗');
+                link.href = url.href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                actions.append(link);
+            }
+        }
+        if (!actions.childElementCount) plan.append(element('p', 'Bitte den Contao-Manager dieser Installation manuell öffnen.'));
+        const retry = element('button', 'Agent erneut prüfen');
+        retry.type = 'button';
+        retry.addEventListener('click', () => void run(panel, 'inspect'));
+        actions.append(retry);
+        plan.append(actions);
+        plan.hidden = false;
+    };
+
     const run = async (panel, mode, confirmation = {}, deadline = Date.now() + 15 * 60 * 1000) => {
         const button = panel.querySelector('[data-repair-check]');
         const status = panel.querySelector('[role=status]');
@@ -29,7 +63,9 @@
             if (!result.message || !result.state) throw new Error();
             status.textContent = result.message;
             data.state = result.state;
-            if (response.ok && result.state === 'preview') {
+            if (response.ok && mode === 'inspect' && result.state === 'warning' && result.agent_help === true) {
+                showAgentHelp(panel, plan, result);
+            } else if (response.ok && result.state === 'preview') {
                 const list = document.createElement('ul');
                 result.differences.forEach(item => list.append(element('li', item)));
                 const apply = element('button', 'Installation reparieren');

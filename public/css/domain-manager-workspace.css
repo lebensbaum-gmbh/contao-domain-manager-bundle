@@ -220,3 +220,8 @@ body[data-dm-appearance="dark"] .domain-manager-overview .installation-domain a:
 .dm-repair [data-repair-plan] ul { max-height: 16rem; overflow: auto; margin: .6rem 0; padding-left: 1.4rem; }
 .dm-repair .dm-repair-apply { color: #132d33; background: #95ddd5; }
 .dm-repair .dm-repair-apply:is(:hover,:focus-visible) { background: #b9f1e8; }
+
+.dm-repair [data-repair-plan] code { display: block; margin-top: .5rem; color: #b9f1e8; overflow-wrap: anywhere; user-select: all; }
+.dm-repair [data-repair-plan] ol { padding-left: 1.5rem; line-height: 1.5; }
+.dm-agent-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.dm-agent-actions a { color: #b9f1e8; text-decoration: underline; }

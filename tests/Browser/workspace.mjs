@@ -193,6 +193,31 @@ try {
     // including inline notices and notices inserted after page initialization.
     const proHtml = await readFile(resolve('build/browser/pro.html'), 'utf8');
     await page.route('https://maintend.example.test/**', route => route.fulfill({ contentType: 'text/html', body: proHtml }));
+    await page.goto('https://maintend.example.test/updates?filter=all');
+    const checkAgent = page.locator('[data-repair-check]:visible').first();
+    const repairPanel = page.locator('[data-dm-repair]:visible').first();
+    const modes = [];
+    await page.route('**/pro/repair/*', route => {
+        modes.push(new URLSearchParams(route.request().postData()).get('mode'));
+        return route.fulfill({ json: modes.length === 3
+            ? { state: 'ok', message: 'Paketstand geprüft' }
+            : { state: 'warning', message: 'Paketprüfung nicht erreichbar', agent_help: true,
+                domain: 'kunde.example', manager_url: modes.length === 1
+                    ? 'https://kunde.example/manager.php#/packages' : 'https://other.example/manager.php#/packages' } });
+    });
+    await checkAgent.click();
+    const retryAgent = repairPanel.getByRole('button', { name: 'Agent erneut prüfen' });
+    await retryAgent.waitFor();
+    assert.equal(await repairPanel.locator('a').getAttribute('href'), 'https://kunde.example/manager.php#/packages');
+    assert.equal(await repairPanel.locator('.dm-repair-apply').count(), 0);
+    await retryAgent.click();
+    await repairPanel.getByText('Bitte den Contao-Manager dieser Installation manuell öffnen.').waitFor();
+    assert.equal(await repairPanel.locator('a').count(), 0);
+    await retryAgent.click();
+    await repairPanel.getByText('Paketstand geprüft').waitFor();
+    assert.equal(await retryAgent.count(), 0);
+    assert.deepEqual(modes, ['inspect', 'inspect', 'inspect']);
+    await page.unroute('**/pro/repair/*');
     page.on('dialog', dialog => dialog.accept());
     for (const action of ['update-check', 'update-install']) {
         await page.goto('https://maintend.example.test/updates?filter=all&dm_backup_restore=success&dm_backup_installation=2&dm_update_install=success&dm_installation=2');
