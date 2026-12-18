@@ -199,8 +199,16 @@ try {
     const modes = [];
     await page.route('**/pro/repair/*', route => {
         modes.push(new URLSearchParams(route.request().postData()).get('mode'));
+        if (modes.at(-1) === 'agent-plan') {
+            return route.fulfill({ json: { state: 'agent-preview', message: 'Agentenplan bereit', domain: 'kunde.example',
+                approval: 'confirmed', from: 'a'.repeat(40), to: 'b'.repeat(40) } });
+        }
+        if (modes.at(-1) === 'agent-apply') {
+            assert.equal(new URLSearchParams(route.request().postData()).get('approval'), 'confirmed');
+            return route.fulfill({ json: { state: 'success', message: 'Agent aktualisiert' } });
+        }
         return route.fulfill({ json: modes.length === 3
-            ? { state: 'ok', message: 'Paketstand geprüft' }
+            ? { state: 'ok', message: 'Paketstand geprüft', agent_update: true }
             : { state: 'warning', message: 'Paketprüfung nicht erreichbar', agent_help: true,
                 domain: 'kunde.example', manager_url: modes.length === 1
                     ? 'https://kunde.example/manager.php#/packages' : 'https://other.example/manager.php#/packages' } });
@@ -217,6 +225,15 @@ try {
     await repairPanel.getByText('Paketstand geprüft').waitFor();
     assert.equal(await retryAgent.count(), 0);
     assert.deepEqual(modes, ['inspect', 'inspect', 'inspect']);
+    await repairPanel.getByText('Agentenupdate prüfen').click();
+    const updateAgent = repairPanel.getByText('Nur Remote-Agent aktualisieren');
+    page.once('dialog', dialog => dialog.dismiss());
+    await updateAgent.click();
+    assert.deepEqual(modes.slice(3), ['agent-plan']);
+    page.once('dialog', dialog => dialog.accept());
+    await updateAgent.click();
+    await repairPanel.getByText('Agent aktualisiert').waitFor();
+    assert.deepEqual(modes.slice(3), ['agent-plan', 'agent-apply']);
     await page.unroute('**/pro/repair/*');
     page.on('dialog', dialog => dialog.accept());
     for (const action of ['update-check', 'update-install']) {

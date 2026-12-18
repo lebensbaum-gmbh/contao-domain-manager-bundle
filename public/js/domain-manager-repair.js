@@ -11,8 +11,8 @@
         const steps = document.createElement('ol');
         for (const step of [
             'Aktuelle Sicherung prüfen. Bei laufender Wartung zuerst den Auftragsstatus klären.',
-            'Unter „Pakete“ nach „Contao System Info“ suchen. Nur bei diesem Paket „Aktualisieren“ wählen.',
-            'Vor dem Bestätigen den Paketplan prüfen. Bei weiteren Paketen oder einem Versionszweig ohne passende Aktualisierung abbrechen.',
+            'Unter „Pakete“ nach „Contao System Info“ suchen. Die installierte Version prüfen.',
+            'Ältere Beta-Agenten benötigen den einmaligen Wechsel durch die Administration. Keine weiteren Paketänderungen bestätigen.',
             'Nach erfolgreicher Installation hier erneut prüfen. Bleibt die Meldung bestehen, Agent-Version und Erreichbarkeit der Paketprüfung kontrollieren.'
         ]) steps.append(element('li', step));
         plan.append(element('code', name), steps);
@@ -50,8 +50,8 @@
         plan.hidden = true;
         plan.replaceChildren();
         data.state = 'busy';
-        status.textContent = mode === 'apply' ? 'Sicherung wird erstellt …'
-            : mode === 'status' ? 'Reparaturstatus wird abgefragt …' : 'Paketstand wird geprüft …';
+        status.textContent = mode.endsWith('apply') ? 'Sicherung wird erstellt …'
+            : mode === 'status' ? 'Auftragsstatus wird abgefragt …' : 'Paketstand wird geprüft …';
         let pending = false;
         try {
             const response = await fetch(data.dmRepair, {
@@ -65,6 +65,26 @@
             data.state = result.state;
             if (response.ok && mode === 'inspect' && result.state === 'warning' && result.agent_help === true) {
                 showAgentHelp(panel, plan, result);
+            } else if (response.ok && mode === 'inspect' && result.state === 'ok' && result.agent_update === true) {
+                const check = element('button', 'Agentenupdate prüfen');
+                check.type = 'button';
+                check.addEventListener('click', () => void run(panel, 'agent-plan'));
+                plan.append(check);
+                plan.hidden = false;
+            } else if (response.ok && mode === 'agent-plan' && result.state === 'agent-preview') {
+                const install = element('button', 'Nur Remote-Agent aktualisieren');
+                install.type = 'button';
+                install.className = 'dm-repair-apply';
+                install.addEventListener('click', () => {
+                    if (window.confirm(result.domain + ' – nur den Agenten auf ' + result.to.slice(0, 12) + ' aktualisieren? Zuerst wird eine vollständige Sicherung erstellt.')) {
+                        void run(panel, 'agent-apply', { approval: result.approval, domain: result.domain });
+                    }
+                });
+                plan.append(element('strong', result.domain + ' · Contao System Info'),
+                    element('code', result.from + ' → ' + result.to),
+                    element('p', 'Contao und alle anderen Pakete bleiben unverändert. Bei einem abweichenden Plan bricht maintend vor der Installation ab.'),
+                    install);
+                plan.hidden = false;
             } else if (response.ok && result.state === 'preview') {
                 const list = document.createElement('ul');
                 result.differences.forEach(item => list.append(element('li', item)));
@@ -88,7 +108,7 @@
                         void run(panel, 'status', {}, deadline);
                     }, 5000);
                 } else {
-                    status.textContent = 'Ergebnis noch offen. Bitte Wartungsseite und Auftrag prüfen. Es wird keine zweite Reparatur gestartet.';
+                    status.textContent = 'Ergebnis noch offen. Bitte Wartungsseite und Auftrag prüfen. Es wird kein zweiter Auftrag gestartet.';
                 }
             } else if (result.state === 'success') {
                 const reload = element('button', 'Ansicht neu laden');
@@ -98,7 +118,7 @@
                 plan.hidden = false;
             }
         } catch {
-            status.textContent = 'Antwort fehlt. Bitte den Status erneut prüfen. Keine automatische Wiederholung der Reparatur.';
+            status.textContent = 'Antwort fehlt. Bitte den Status erneut prüfen. Keine automatische Wiederholung.';
             data.state = 'error';
         } finally {
             panel.removeAttribute('aria-busy');

@@ -1,12 +1,12 @@
 {% use "@Contao/component/_stylesheet.html.twig" %}
 {% add "domain_manager_workspace_css" to stylesheets %}
-    {% with {file: asset('bundles/contaodomainmanager/css/domain-manager-workspace.css') ~ '?v=repair-3'} %}
+    {% with {file: asset('bundles/contaodomainmanager/css/domain-manager-workspace.css') ~ '?v=repair-4'} %}
         {{ block('stylesheet_component') }}
     {% endwith %}
 {% endadd %}
 {% add "domain_manager_workspace_js" to body %}
-    <script src="{{ asset('bundles/contaodomainmanager/js/domain-manager-workspace.js') ~ '?v=repair-3' }}" defer></script>
-    <script src="{{ asset('bundles/contaodomainmanager/js/domain-manager-repair.js') ~ '?v=repair-3' }}" defer></script>
+    <script src="{{ asset('bundles/contaodomainmanager/js/domain-manager-workspace.js') ~ '?v=repair-4' }}" defer></script>
+    <script src="{{ asset('bundles/contaodomainmanager/js/domain-manager-repair.js') ~ '?v=repair-4' }}" defer></script>
 {% endadd %}
 
 {% set locked_label = workspace.pro_available ? 'Gesperrt' : 'Pro' %}
